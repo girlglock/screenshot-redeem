@@ -1,0 +1,113 @@
+<div class="window">
+    <div class="title-bar">
+        <div class="title-bar-text">Screenshot Overlay</div>
+        <div class="title-bar-controls">
+            <button aria-label="Minimize"></button>
+            <button aria-label="Maximize"></button>
+            <button aria-label="Close"></button>
+        </div>
+    </div>
+    <div class="window-body">
+        <div class="scroll-area">
+            <div class="intro">
+                <p class="intro-title">fill this out and click generate link</p>
+                <p class="intro-sub">this page and the overlay are entirely static and local,<br>nothing you enter here
+                    ever leaves your peesee (except if you choose to upload the screenshots)</p>
+            </div>
+
+            <div class="setup-grid">
+                <div class="col">
+                    <fieldset>
+                        <legend>OBS WebSocket</legend>
+                        <div class="field-row-pair">
+                            <div class="field-row-stacked"><label for="host">Host</label><input type="text" id="host">
+                            </div>
+                            <div class="field-row-stacked"><label for="port">Port</label><input type="text" id="port">
+                            </div>
+                        </div>
+                        <div class="field-row-stacked"><label for="password">Password</label><input type="password"
+                                id="password"></div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Trigger</legend>
+                        <div class="field-row-stacked">
+                            <label for="trigger">Type</label>
+                            <select id="trigger">
+                                <option value="chat">Twitch chat command</option>
+                                <option value="points">Twitch channel point redeem</option>
+                            </select>
+                        </div>
+                        <div class="field-row-stacked"><label for="twitchChannel">Twitch channel (no #)</label><input
+                                type="text" id="twitchChannel"></div>
+
+                        <div class="field-row-stacked chat-only"><label for="chatCommand">Chat command</label><input
+                                type="text" id="chatCommand"></div>
+
+                        <div class="field-row-stacked points-only" style="display:none;"><label for="redeemName">Reward
+                                name (blank = any redeem)</label><input type="text" id="redeemName"></div>
+                        <div class="field-row-stacked points-only" style="display:none;"><label for="twitchOAuth">Twitch
+                                OAuth token</label><input type="password" id="twitchOAuth"></div>
+                        <div class="field-row-stacked points-only" style="display:none;"><label
+                                for="twitchClientId">Twitch Client ID</label><input type="text" id="twitchClientId">
+                        </div>
+                        <p class="points-only hint" style="display:none;">get a token + client id <a
+                                href="https://twitchtokengenerator.com/quick/fu7i34zlvd" target="_blank"
+                                rel="noopener">here</a>, channel:read:redemptions scope</p>
+                    </fieldset>
+                </div>
+
+                <div class="col">
+                    <fieldset>
+                        <legend>Screenshot</legend>
+                        <div class="field-row-stacked">
+                            <label for="format">Format</label>
+                            <select id="format">
+                                <option value="png">png</option>
+                                <option value="jpg">jpg</option>
+                            </select>
+                        </div>
+                        <div class="field-row"><input type="checkbox" id="save"><label for="save">save screenshot to
+                                disk</label></div>
+                        <div class="field-row-stacked"><label for="folder">Save folder override (if above is
+                                checked)<br>blank uses OBS's current recording folder.. if you set it just make sure it
+                                exist</label><input type="text" id="folder"
+                                placeholder="leave blank to use obs recordings folder"></div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Chat reply</legend>
+                        <div class="field-row"><input type="checkbox" id="postLink"><label for="postLink">Upload
+                                screenshot and reply in chat with the link</label></div>
+                        <div class="field-row-stacked reply-only" style="display:none;"><label for="botUsername">Bot
+                                Twitch username</label><input type="text" id="botUsername"></div>
+                        <div class="field-row-stacked reply-only" style="display:none;"><label for="botOAuth">Bot OAuth
+                                token</label><input type="password" id="botOAuth"></div>
+                        <p class="reply-only hint" style="display:none;">get a token for the bot's account <a
+                                href="https://twitchtokengenerator.com/quick/z8t11p8k9b" target="_blank"
+                                rel="noopener">here</a>, chat:edit scope</p>
+                    </fieldset>
+                </div>
+            </div>
+        </div>
+
+        <div class="anchor-bottom">
+            <div class="action-row">
+                <button type="button" id="generateBtn">Generate URL</button>
+                <span class="warn-inline warn-caution">
+                    <span class="warn-icon">!</span>
+                    <span class="warn-text">whilst the link is compressed and not readable, its not encrypred so<br>DO
+                        NOT SHARE IT TO OTHERS or someone could decompress it and <img class="emote"
+                            src="https://cdn.7tv.app/emote/01KW8903H07ZYEK3T9QA86D24F/3x.webp" width="192" height="96"
+                            loading="lazy"> your OAuth</span>
+                </span>
+            </div>
+
+            <p>Browser src URL:</p>
+            <div class="code-wrap">
+                <pre id="output" tabindex="0"><span id="outputText"></span></pre>
+                <button type="button" id="copyBtn" class="copy-btn" title="Copy to clipboard">Copy</button>
+            </div>
+        </div>
+    </div>
+</div>
