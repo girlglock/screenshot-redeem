@@ -6,6 +6,7 @@ import { ToastBox } from './toast';
 import { watchChat } from './chat/watch';
 import { ChatBot } from './chat/bot';
 import { PointsLink } from './chat/points';
+import { TwitchInfo } from './twitch-info';
 
 const params = new URLSearchParams(window.location.search);
 
@@ -17,13 +18,18 @@ if (!params.has('cfg')) {
 
     const container = document.getElementById('screenshot-container')!;
     const toast = new ToastBox({ container });
+    const twitchInfo = new TwitchInfo({
+        channel: setup.twitchChannel,
+        clientId: setup.twitchClientId,
+        oauth: setup.twitchOAuth
+    });
 
     let bot: ChatBot | null = null;
     if (setup.postLink) {
         bot = new ChatBot({
             channel: setup.twitchChannel,
-            username: setup.botUsername,
-            oauth: setup.botOAuth
+            username: setup.botUsername || setup.twitchChannel,
+            oauth: setup.botOAuth || setup.twitchOAuth
         });
     }
 
@@ -34,14 +40,18 @@ if (!params.has('cfg')) {
         format: setup.format,
         save: setup.save,
         folder: setup.folder,
-        onShot: async (imageData, user) => {
-            toast.show(imageData);
+        onShot: async (imageData, user, category) => {
+            toast.show(imageData, category ?? undefined);
 
             if (setup.postLink) {
                 try {
                     const link = await sendShot(imageData, setup.format);
-                    const mention = user ? `@${user} ` : '';
-                    bot?.send(`${mention}here you go your screenshot -> ${link}`);
+                    const mention = user ? `@${user}` : '';
+                    const message = setup.botMessage
+                        .replace('{username}', mention)
+                        .replace('{link}', link)
+                        .trim();
+                    bot?.send(message);
                 } catch (e) {
                     console.log('Upload/reply failed:', e);
                 }
@@ -55,13 +65,19 @@ if (!params.has('cfg')) {
             oauth: setup.twitchOAuth,
             clientId: setup.twitchClientId,
             rewardName: setup.redeemName,
-            onRedeem: (user) => obs.takeShot(user)
+            onRedeem: async (user) => {
+                const category = await twitchInfo.getCategory();
+                obs.takeShot(user, category);
+            }
         });
     } else {
         watchChat({
             channel: setup.twitchChannel,
             command: setup.chatCommand,
-            onCommand: (user) => obs.takeShot(user)
+            onCommand: async (user) => {
+                const category = await twitchInfo.getCategory();
+                obs.takeShot(user, category);
+            }
         });
     }
 

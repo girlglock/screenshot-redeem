@@ -12,7 +12,7 @@ body.setup-mode {
 
 #setup .window {
     width: 640px;
-    height: min(715px, 90vh);
+    height: min(755px, 90vh);
     display: flex;
     flex-direction: column;
 }

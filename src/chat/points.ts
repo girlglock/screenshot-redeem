@@ -76,7 +76,8 @@ export class PointsLink {
                 const redemption = inner.data.redemption;
                 const title = redemption.reward.title;
                 if (!this.opts.rewardName || title.toLowerCase() === this.opts.rewardName.toLowerCase()) {
-                    this.opts.onRedeem(redemption.user.display_name || redemption.user.login);
+                    const user = redemption.user.display_name || redemption.user.login;
+                    this.opts.onRedeem(user);
                 }
             }
         }

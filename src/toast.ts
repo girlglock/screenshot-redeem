@@ -13,7 +13,9 @@ export class ToastBox {
         this.container = opts.container;
     }
 
-    show(imageDataUrl: string): void {
+    show(imageDataUrl: string, category?: string): void {
+        console.log('toast: show called, image length =', imageDataUrl?.length ?? 0, ', category =', category ?? '(none)');
+
         const sfx = new Audio(sfxUrl);
         sfx.play().catch((e) => console.log('Audio play failed:', e));
 
@@ -29,9 +31,18 @@ export class ToastBox {
         const inner = document.createElement('img');
         inner.className = 'inner-img';
         inner.alt = 'Screenshot';
+        inner.onload = () => console.log('toast: thumbnail image loaded ok');
+        inner.onerror = () => console.warn('toast: thumbnail image failed to load');
         inner.src = imageDataUrl;
 
         box.append(bg, inner);
+
+        if (category) {
+            const text = document.createElement('span');
+            text.className = 'category-text';
+            text.textContent = category;
+            box.appendChild(text);
+        }
 
         const runSlide = () => {
             box.style.visibility = 'hidden';

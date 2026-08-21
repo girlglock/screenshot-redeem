@@ -27,6 +27,7 @@
                         </div>
                         <div class="field-row-stacked"><label for="password">Password</label><input type="password"
                                 id="password"></div>
+                        <p class="hint">in your obs -> tools -> WebSocket Server Settings -> Enable WebSocket Server, then go to Show Connect Info</p>
                     </fieldset>
 
                     <fieldset>
@@ -35,29 +36,56 @@
                             <label for="trigger">Type</label>
                             <select id="trigger">
                                 <option value="chat">Twitch chat command</option>
-                                <option value="points">Twitch channel point redeem</option>
+                                <option value="points" selected>Twitch channel point redeem</option>
                             </select>
                         </div>
-                        <div class="field-row-stacked"><label for="twitchChannel">Twitch channel (no #)</label><input
-                                type="text" id="twitchChannel"></div>
 
                         <div class="field-row-stacked chat-only"><label for="chatCommand">Chat command</label><input
                                 type="text" id="chatCommand"></div>
 
                         <div class="field-row-stacked points-only" style="display:none;"><label for="redeemName">Reward
                                 name (blank = any redeem)</label><input type="text" id="redeemName"></div>
-                        <div class="field-row-stacked points-only" style="display:none;"><label for="twitchOAuth">Twitch
-                                OAuth token</label><input type="password" id="twitchOAuth"></div>
-                        <div class="field-row-stacked points-only" style="display:none;"><label
-                                for="twitchClientId">Twitch Client ID</label><input type="text" id="twitchClientId">
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Chat reply</legend>
+                        <div class="field-row"><input type="checkbox" id="postLink"><label for="postLink">Upload
+                                screenshot and reply in chat with the link</label></div>
+                        <div class="field-row-stacked reply-only" style="display:none;"><label for="botMessage">Reply
+                                message</label><input type="text" id="botMessage"></div>
+                        <p class="reply-only hint" style="display:none;">use {username} and {link} in the message,
+                            they get swapped in</p>
+                        <div class="field-row reply-only" style="display:none;"><input type="checkbox" id="customBot">
+                            <label for="customBot">use a separate bot account instead of the one above</label>
                         </div>
-                        <p class="points-only hint" style="display:none;">get a token + client id <a
-                                href="https://twitchtokengenerator.com/quick/fu7i34zlvd" target="_blank"
-                                rel="noopener">here</a>, channel:read:redemptions scope</p>
+                        <div class="field-row-stacked custom-bot-only" style="display:none;"><label
+                                for="botUsername">Bot Twitch username</label><input type="text" id="botUsername"></div>
+                        <div class="field-row-stacked custom-bot-only" style="display:none;"><label
+                                for="botOAuth">Bot OAuth token</label><input type="password" id="botOAuth"></div>
+                        <p class="custom-bot-only hint" style="display:none;">get access token for the bot's account
+                            <a href="https://twitchtokengenerator.com/quick/kw0bf761dw" target="_blank"
+                                rel="noopener">here</a>, chat:edit + chat:read + user:read:chat + user:write:chat
+                            scope
+                        </p>
                     </fieldset>
                 </div>
 
                 <div class="col">
+                    <fieldset>
+                        <legend>Twitch Account</legend>
+                        <div class="field-row-stacked"><label for="twitchChannel">Twitch channel (no #)</label><input
+                                type="text" id="twitchChannel"></div>
+                        <div class="field-row-stacked"><label for="twitchOAuth">Access token</label><input
+                                type="password" id="twitchOAuth"></div>
+                        <div class="field-row-stacked"><label for="twitchClientId">Client ID</label><input type="text"
+                                id="twitchClientId"></div>
+                        <p class="hint">get token + client id <a
+                                href="https://twitchtokengenerator.com/quick/higmm6nwtd" target="_blank"
+                                rel="noopener"
+                                title="channel:read:redemptions - for the redeem trigger
+chat:edit + chat:read + user:read:chat + user:write:chat - for chat replies">here</a>, dw it only has access to redeems and writing to chat</p>
+                    </fieldset>
+
                     <fieldset>
                         <legend>Screenshot</legend>
                         <div class="field-row-stacked">
@@ -73,19 +101,6 @@
                                 checked)<br>blank uses OBS's current recording folder.. if you set it just make sure it
                                 exist</label><input type="text" id="folder"
                                 placeholder="leave blank to use obs recordings folder"></div>
-                    </fieldset>
-
-                    <fieldset>
-                        <legend>Chat reply</legend>
-                        <div class="field-row"><input type="checkbox" id="postLink"><label for="postLink">Upload
-                                screenshot and reply in chat with the link</label></div>
-                        <div class="field-row-stacked reply-only" style="display:none;"><label for="botUsername">Bot
-                                Twitch username</label><input type="text" id="botUsername"></div>
-                        <div class="field-row-stacked reply-only" style="display:none;"><label for="botOAuth">Bot OAuth
-                                token</label><input type="password" id="botOAuth"></div>
-                        <p class="reply-only hint" style="display:none;">get a token for the bot's account <a
-                                href="https://twitchtokengenerator.com/quick/z8t11p8k9b" target="_blank"
-                                rel="noopener">here</a>, chat:edit scope</p>
                     </fieldset>
                 </div>
             </div>

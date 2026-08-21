@@ -42,8 +42,10 @@ export async function startSetup(root: HTMLElement): Promise<void> {
     const chatFields = root.querySelectorAll<HTMLElement>('.chat-only');
     const pointsFields = root.querySelectorAll<HTMLElement>('.points-only');
     const replyFields = root.querySelectorAll<HTMLElement>('.reply-only');
+    const customBotFields = root.querySelectorAll<HTMLElement>('.custom-bot-only');
     const triggerSelect = root.querySelector('#trigger') as HTMLSelectElement;
     const postLinkBox = root.querySelector('#postLink') as HTMLInputElement;
+    const customBotBox = root.querySelector('#customBot') as HTMLInputElement;
     const output = root.querySelector('#output') as HTMLElement;
     const outputText = root.querySelector('#outputText') as HTMLElement;
     const copyBtn = root.querySelector('#copyBtn') as HTMLButtonElement;
@@ -52,14 +54,26 @@ export async function startSetup(root: HTMLElement): Promise<void> {
         list.forEach((el) => (el.style.display = on ? '' : 'none'));
     }
 
-    triggerSelect.addEventListener('change', () => {
+    function updateTrigger(): void {
         show(chatFields, triggerSelect.value === 'chat');
         show(pointsFields, triggerSelect.value === 'points');
-    });
+    }
+
+    function updateCustomBot(): void {
+        show(customBotFields, postLinkBox.checked && customBotBox.checked);
+    }
+
+    triggerSelect.addEventListener('change', updateTrigger);
 
     postLinkBox.addEventListener('change', () => {
         show(replyFields, postLinkBox.checked);
+        updateCustomBot();
     });
+
+    customBotBox.addEventListener('change', updateCustomBot);
+    updateTrigger();
+    show(replyFields, postLinkBox.checked);
+    updateCustomBot();
 
     root.querySelector('#generateBtn')?.addEventListener('click', () => {
         const base = window.location.href.split('?')[0];

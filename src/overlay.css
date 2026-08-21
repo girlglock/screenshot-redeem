@@ -30,17 +30,33 @@ body {
 .screenshot-notification .bg-img {
     display: block;
     visibility: hidden;
+    width: 283px;
+    height: 70px;
 }
 
 .screenshot-notification .inner-img {
     position: absolute;
-    top: 12px;
+    top: 13px;
     left: 10px;
     width: 44px;
     height: 44px;
-    object-fit: cover;
+    object-fit: fill;
 }
 
 .screenshot-notification.exiting {
     transition: transform 0.8s ease, margin-bottom 0.8s ease;
+}
+
+.screenshot-notification .category-text {
+    position: absolute;
+    left: 66px;
+    top: 35px;
+    width: 200px;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

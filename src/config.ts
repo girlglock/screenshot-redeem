@@ -18,6 +18,7 @@ export interface Setup {
     postLink: boolean;
     botUsername: string;
     botOAuth: string;
+    botMessage: string;
 }
 
 interface Field {
@@ -33,7 +34,7 @@ export const fields: Field[] = [
     { key: 'save', fallback: true },
     { key: 'folder', fallback: '' },
 
-    { key: 'trigger', fallback: 'chat' },
+    { key: 'trigger', fallback: 'points' },
     { key: 'twitchChannel', fallback: '' },
     { key: 'chatCommand', fallback: '!screenshot' },
     { key: 'redeemName', fallback: '' },
@@ -42,7 +43,8 @@ export const fields: Field[] = [
 
     { key: 'postLink', fallback: false },
     { key: 'botUsername', fallback: '' },
-    { key: 'botOAuth', fallback: '' }
+    { key: 'botOAuth', fallback: '' },
+    { key: 'botMessage', fallback: '{username} here you go your screenshot -> {link}' }
 ];
 
 export function readSetup(params: URLSearchParams): Setup {

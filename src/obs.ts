@@ -8,7 +8,7 @@ export interface ObsLinkOptions {
     format: string;
     save: boolean;
     folder: string;
-    onShot: (imageData: string, user: string | null) => void;
+    onShot: (imageData: string, user: string | null, category: string | null) => void;
 }
 
 async function hash(text: string): Promise<string> {
@@ -23,6 +23,7 @@ export class ObsLink {
     private ready = false;
     private lastScene = '';
     private pendingUser: string | null = null;
+    private pendingCategory: string | null = null;
     private recordDir: string | null = null;
 
     constructor(opts: ObsLinkOptions) {
@@ -64,14 +65,23 @@ export class ObsLink {
         if (msg.op === 7) {
             const d = msg.d;
 
-            if (d.requestType === 'GetCurrentProgramScene' && d.requestStatus.result) {
-                const scene = d.responseData.currentProgramSceneName || d.responseData.sceneName;
-                this.getShot(scene);
+            if (d.requestType === 'GetCurrentProgramScene') {
+                if (d.requestStatus.result) {
+                    const scene = d.responseData.currentProgramSceneName || d.responseData.sceneName;
+                    this.getShot(scene);
+                } else {
+                    console.warn('obs: GetCurrentProgramScene failed:', d.requestStatus.comment);
+                }
             }
 
-            if (d.requestType === 'GetSourceScreenshot' && d.requestStatus.result) {
-                this.opts.onShot(d.responseData.imageData, this.pendingUser);
-                if (this.opts.save) this.saveShot();
+            if (d.requestType === 'GetSourceScreenshot') {
+                if (d.requestStatus.result) {
+                    console.log('obs: screenshot received, length =', d.responseData.imageData?.length ?? 0, ', save =', this.opts.save);
+                    this.opts.onShot(d.responseData.imageData, this.pendingUser, this.pendingCategory);
+                    if (this.opts.save) this.saveShot();
+                } else {
+                    console.warn('obs: GetSourceScreenshot failed:', d.requestStatus.comment);
+                }
             }
 
             if (d.requestType === 'GetRecordDirectory' && d.requestStatus.result) {
@@ -89,9 +99,10 @@ export class ObsLink {
         }
     }
 
-    takeShot(user: string | null = null): void {
+    takeShot(user: string | null = null, category: string | null = null): void {
         if (!this.ready) return;
         this.pendingUser = user;
+        this.pendingCategory = category;
         this.send('GetCurrentProgramScene', 'getscene-' + Date.now());
     }
 
