@@ -15,6 +15,8 @@ if (!params.has('cfg')) {
     import('./setup/setup').then((mod) => mod.startSetup(root));
 } else {
     const setup = readSetup(params);
+    //by default when you arent live it will not take screenshpts, add &devLive=1 to the url to override
+    const devLive = params.get('devLive') === '1';
 
     const container = document.getElementById('screenshot-container')!;
     const toast = new ToastBox({ container });
@@ -23,6 +25,14 @@ if (!params.has('cfg')) {
         clientId: setup.twitchClientId,
         oauth: setup.twitchOAuth
     });
+
+    async function tryTakeShot(user: string | null): Promise<void> {
+        const info = await twitchInfo.getStreamInfo();
+        if (!devLive && !info.live) {
+            return;
+        }
+        obs.takeShot(user, info.category);
+    }
 
     let bot: ChatBot | null = null;
     if (setup.postLink) {
@@ -65,19 +75,13 @@ if (!params.has('cfg')) {
             oauth: setup.twitchOAuth,
             clientId: setup.twitchClientId,
             rewardName: setup.redeemName,
-            onRedeem: async (user) => {
-                const category = await twitchInfo.getCategory();
-                obs.takeShot(user, category);
-            }
+            onRedeem: (user) => tryTakeShot(user)
         });
     } else {
         watchChat({
             channel: setup.twitchChannel,
             command: setup.chatCommand,
-            onCommand: async (user) => {
-                const category = await twitchInfo.getCategory();
-                obs.takeShot(user, category);
-            }
+            onCommand: (user) => tryTakeShot(user)
         });
     }
 

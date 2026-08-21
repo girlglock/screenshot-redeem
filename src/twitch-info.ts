@@ -4,24 +4,24 @@ export interface TwitchInfoOptions {
     oauth: string;
 }
 
+export interface StreamInfo {
+    live: boolean;
+    category: string | null;
+}
+
 export class TwitchInfo {
     private opts: TwitchInfoOptions;
-    private channelId: string | null = null;
 
     constructor(opts: TwitchInfoOptions) {
         this.opts = opts;
     }
 
-    async getCategory(): Promise<string | null> {
-        if (!this.opts.channel || !this.opts.clientId || !this.opts.oauth) return null;
-
-        if (!this.channelId) {
-            this.channelId = await this.resolveChannelId();
-            if (!this.channelId) return null;
-        }
+    async getStreamInfo(): Promise<StreamInfo> {
+        const empty: StreamInfo = { live: false, category: null };
+        if (!this.opts.channel || !this.opts.clientId || !this.opts.oauth) return empty;
 
         try {
-            const resp = await fetch(`https://api.twitch.tv/helix/channels?broadcaster_id=${this.channelId}`, {
+            const resp = await fetch(`https://api.twitch.tv/helix/streams?user_login=${encodeURIComponent(this.opts.channel)}`, {
                 referrerPolicy: 'no-referrer',
                 headers: {
                     'Client-Id': this.opts.clientId,
@@ -29,27 +29,12 @@ export class TwitchInfo {
                 }
             });
             const data = await resp.json();
-            return (data.data && data.data[0] && data.data[0].game_name) || null;
+            const stream = data.data && data.data[0];
+            if (!stream) return empty;
+            return { live: true, category: stream.game_name || null };
         } catch (e) {
-            console.log('Failed to look up stream category', e);
-            return null;
-        }
-    }
-
-    private async resolveChannelId(): Promise<string | null> {
-        try {
-            const resp = await fetch(`https://api.twitch.tv/helix/users?login=${encodeURIComponent(this.opts.channel)}`, {
-                referrerPolicy: 'no-referrer',
-                headers: {
-                    'Client-Id': this.opts.clientId,
-                    'Authorization': `Bearer ${this.opts.oauth}`
-                }
-            });
-            const data = await resp.json();
-            return (data.data && data.data[0] && data.data[0].id) || null;
-        } catch (e) {
-            console.log('Failed to look up Twitch channel id', e);
-            return null;
+            console.log('Failed to look up stream status', e);
+            return empty;
         }
     }
 }

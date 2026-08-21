@@ -12,7 +12,7 @@ body.setup-mode {
 
 #setup .window {
     width: 640px;
-    height: min(755px, 90vh);
+    height: min(785px, 90vh);
     display: flex;
     flex-direction: column;
 }
@@ -126,7 +126,7 @@ body.setup-mode {
     font-size: 12px;
 }
 
-#setup .warn-inline .emote {
+#setup .emote {
     height: 1.4em;
     width: auto;
     vertical-align: middle;
@@ -167,6 +167,30 @@ body.setup-mode {
 
 #setup .code-wrap pre:focus {
     outline: none;
+}
+
+#setup .info-inline {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 1em;
+    color: #555;
+    margin-top: 8px;
+}
+
+#setup .info-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #0969da;
+    color: #fff;
+    font-size: 12px;
+    font-weight: bold;
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 #setup .copy-btn {
