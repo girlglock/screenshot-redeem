@@ -11,6 +11,10 @@ export interface ObsLinkOptions {
     onShot: (imageData: string, user: string | null, category: string | null) => void;
 }
 
+function safeName(text: string): string {
+    return text.replace(/[^a-z0-9_-]+/gi, '_');
+}
+
 async function hash(text: string): Promise<string> {
     const data = new TextEncoder().encode(text);
     const digest = await crypto.subtle.digest('SHA-256', data);
@@ -124,8 +128,7 @@ export class ObsLink {
         }
 
         const folder = this.opts.folder || this.recordDir;
-        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-        const path = `${folder}\\${this.lastScene}-${stamp}.${this.opts.format}`;
+        const path = `${folder}\\${this.buildFileName()}.${this.opts.format}`;
         this.send('SaveSourceScreenshot', 'save-' + Date.now(), {
             sourceName: this.lastScene,
             imageFormat: this.opts.format,
@@ -133,5 +136,15 @@ export class ObsLink {
             imageHeight: SHOT_HEIGHT,
             imageFilePath: path
         });
+    }
+
+    private buildFileName(): string {
+        const now = new Date();
+        const date = now.toISOString().slice(0, 10);
+        const time = now.toTimeString().slice(0, 8).replace(/:/g, '-');
+        const parts = ['screenshot', date, time];
+        if (this.pendingUser) parts.push(safeName(this.pendingUser));
+        if (this.pendingCategory) parts.push(safeName(this.pendingCategory));
+        return parts.join('_');
     }
 }

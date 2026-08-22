@@ -7,6 +7,8 @@ import { watchChat } from './chat/watch';
 import { ChatBot } from './chat/bot';
 import { PointsLink } from './chat/points';
 import { TwitchInfo } from './twitch-info';
+import { addWatermark } from './watermark';
+import { nextShotNumber } from './counter';
 
 const params = new URLSearchParams(window.location.search);
 
@@ -55,7 +57,19 @@ if (!params.has('cfg')) {
 
             if (setup.postLink) {
                 try {
-                    const link = await sendShot(imageData, setup.format);
+                    let upload = imageData;
+                    if (setup.watermark) {
+                        const channelInfo = await twitchInfo.getChannelInfo();
+                        upload = await addWatermark(imageData, setup.format, {
+                            user,
+                            category,
+                            channel: setup.twitchChannel,
+                            channelDisplayName: channelInfo?.displayName ?? setup.twitchChannel,
+                            channelAvatar: channelInfo?.avatar ?? null,
+                            count: nextShotNumber()
+                        });
+                    }
+                    const link = await sendShot(upload, setup.format);
                     const mention = user ? `@${user}` : '';
                     const message = setup.botMessage
                         .replace('{username}', mention)

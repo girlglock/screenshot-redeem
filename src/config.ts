@@ -7,6 +7,7 @@ export interface Setup {
     format: string;
     save: boolean;
     folder: string;
+    watermark: boolean;
 
     trigger: string;
     twitchChannel: string;
@@ -33,6 +34,7 @@ export const fields: Field[] = [
     { key: 'format', fallback: 'png' },
     { key: 'save', fallback: true },
     { key: 'folder', fallback: '' },
+    { key: 'watermark', fallback: true },
 
     { key: 'trigger', fallback: 'points' },
     { key: 'twitchChannel', fallback: '' },
