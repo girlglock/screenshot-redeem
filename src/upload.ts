@@ -5,7 +5,7 @@ export async function sendShot(dataUrl: string, format: string): Promise<string>
     const body = new FormData();
     body.append('file', blob, `screenshot.${format}`);
 
-    const uploadResp = await fetch('https://femboy.beauty/api/upload', {
+    const uploadResp = await fetch('https://kappa.gay/api/upload', {
         method: 'POST',
         referrerPolicy: 'no-referrer',
         body
